@@ -1,0 +1,72 @@
+# app_config.yaml - Central Configuration for ML ChessDetection
+
+# =================================================================
+# 1. GENERAL SETTINGS
+# =================================================================
+General:
+  # Base directory for the entire project
+  BASE_DIR: "C:\\Users\\marti\\OneDrive\\Desktop\\ChessProject" 
+  # Name of the output folder for screenshots and cropped images
+  OUTPUT_DIR_NAME: "output"
+  # Name of the templates folder (if applicable)
+  TEMPLATES_DIR_NAME: "templates"
+
+# =================================================================
+# 2. DETECTION SETTINGS (YOLO Models)
+# =================================================================
+Detection:
+  # --- Chessboard Detector (board_detector.py) ---
+  Board:
+    MODE: "ML_MODE" 
+    # Path to the trained YOLOv8 model for chessboard corner/boundary detection
+    MODEL_PATH: "C:\\Users\\marti\\OneDrive\\Desktop\\ChessProject\\models\\board_detector\\weights\\epoch48.pt"
+    CONF_THRESHOLD: 0.30 
+    IOU_THRESHOLD: 0.7
+    # Board detection settings
+    TARGET_SIZE: 640
+    PADDING_PIXELS: 1
+    DEDUP_TOLERANCE: 15
+    # Image processing settings for fallback detection
+    CANNY_THRESHOLD1: 50
+    CANNY_THRESHOLD2: 150
+    GAUSSIAN_BLUR: 5
+    MIN_AREA_RATIO: 0.05
+    MAX_AREA_RATIO: 0.95
+    ASPECT_RATIO_MIN: 0.7
+    ASPECT_RATIO_MAX: 1.4
+    MARGIN_RATIO: 0.15
+    FALLBACK_MARGIN_RATIO: 0.10
+    PATTERN_VERIFICATION_THRESHOLD: 0.6
+
+  # --- Piece Detector (yolo_detector.py) ---
+  Piece:
+    # Path to the trained YOLOv8 model for piece detection
+    MODEL_PATH: "C:\\Users\\marti\\OneDrive\\Desktop\\ChessProject\\models\\pieces_detector\\weights\\best.pt"
+    CONF_THRESHOLD: 0.70
+
+fen_converter:
+  class: "modules.fen_converter.FENConverter"
+  orientation: "white_bottom"
+
+# =================================================================
+# 3. CHESS ENGINE SETTINGS (Stockfish)
+# =================================================================
+Engine:
+  # Full path to the Stockfish executable
+  STOCKFISH_PATH: "C:\\Users\\marti\\OneDrive\\Desktop\\ChessProject\\stockfish\\stockfish-windows-x86-64.exe"
+  # Time limit for engine analysis in milliseconds
+  TIME_LIMIT_MS: 5000
+  # Analysis depth (optional)
+  ANALYSIS_DEPTH: null
+  # Engine auto settings
+  NUM_VARIANTS: 3
+  ENGINE_TIMEOUT: 30.0
+
+# =================================================================
+# 4. UTILITY SETTINGS
+# =================================================================
+Utils:
+  # Python path for any subprocess execution (if needed)
+  PYTHON_PATH: "C:\\Users\\marti\\AppData\\Local\\Programs\\Python\\Python310\\python.exe"
+  # Engine auto script
+  ENGINE_AUTO_SCRIPT: "engine_auto.py"

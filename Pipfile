@@ -4,7 +4,10 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
-ultralytics = "==8.0.196"
+ultralytics = "==8.3.25"
+torch = "==2.5.1"
+torchvision = "==0.20.1"
+torchaudio = "==2.5.1"
 opencv-python = "==4.8.1.78"
 numpy = "==1.24.3"
 pillow = "==9.5.0"
@@ -15,9 +18,11 @@ scikit-image = "==0.21.0"
 scipy = "==1.10.1"
 matplotlib = "==3.7.1"
 tqdm = "==4.65.0"
-ipython = "==8.14.0"
-jupyter = "==1.0.0"
-pyautogui = "*"
+mss = "*"
+flask = "*"
+flask-socketio = "*"
+python-socketio = "*"
+eventlet = "*"
 
 [dev-packages]
 

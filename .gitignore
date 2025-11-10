@@ -25,3 +25,7 @@ venv.bak/
 
 # ML/Data science
 MLtraining
+
+# Chess engines
+engine/*
+!engine/.gitkeep

@@ -1,0 +1,188 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChessSight {{ version }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <h1 class="title">ChessSight</h1>
+            <p class="subtitle">Machine Learning powered real-time chessboard analysis</p>
+        </header>
+        
+        <div class="layout">
+            <!-- CONTROL PANEL -->
+            <div class="control-panel">
+                <h2 class="control-title">Analysis Settings</h2>
+                
+                <div class="form-group">
+                    <label for="orientation">Board Orientation</label>
+                    <select id="orientation">
+                        <option value="white_bottom">White at bottom</option>
+                        <option value="black_bottom">Black at bottom</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="stockfish_time">Analysis Time (seconds)</label>
+                    <input type="number" id="stockfish_time" value="3" min="1" max="10" step="0.5">
+                </div>
+                
+                <div class="form-group">
+                    <label for="side_to_move">Side to Move</label>
+                    <select id="side_to_move">
+                        <option value="w">White to move</option>
+                        <option value="b">Black to move</option>
+                    </select>
+                </div>
+
+                <!-- CASTLING A EN PASSANT POLIA -->
+                <div class="form-group">
+                    <label for="castling">Castling Rights</label>
+                    <select id="castling">
+                        <option value="KQkq">KQkq (All available)</option>
+                        <option value="KQ">KQ (White only)</option>
+                        <option value="kq">kq (Black only)</option>
+                        <option value="K">K (White kingside)</option>
+                        <option value="Q">Q (White queenside)</option>
+                        <option value="k">k (Black kingside)</option>
+                        <option value="q">q (Black queenside)</option>
+                        <option value="-">- (No castling)</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="custom-castling-group" style="display: none;">
+                    <label for="custom_castling">Custom Castling</label>
+                    <input type="text" id="custom_castling" placeholder="e.g. Kq, Qk, etc.">
+                </div>
+
+                <div class="form-group">
+                    <label for="en_passant">En Passant Square</label>
+                    <select id="en_passant">
+                        <option value="-">- (None)</option>
+                        <option value="a3">a3</option>
+                        <option value="b3">b3</option>
+                        <option value="c3">c3</option>
+                        <option value="d3">d3</option>
+                        <option value="e3">e3</option>
+                        <option value="f3">f3</option>
+                        <option value="g3">g3</option>
+                        <option value="h3">h3</option>
+                        <option value="a6">a6</option>
+                        <option value="b6">b6</option>
+                        <option value="c6">c6</option>
+                        <option value="d6">d6</option>
+                        <option value="e6">e6</option>
+                        <option value="f6">f6</option>
+                        <option value="g6">g6</option>
+                        <option value="h6">h6</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="custom-en-passant-group" style="display: none;">
+                    <label for="custom_en_passant">Custom En Passant</label>
+                    <input type="text" id="custom_en_passant" placeholder="e.g. e3, a6, etc.">
+                </div>
+                
+                <button id="analyze-btn" class="analyze-btn">
+                    Analyze Position
+                </button>
+
+                <button id="stop-btn" class="stop-btn" disabled>
+                    ⏹️ Stop Analysis
+                </button>
+                
+                <div id="loading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p>Analyzing position...</p>
+                </div>
+            </div>
+            
+            <!-- MAIN CONTENT -->
+            <div class="main-content">
+                <div class="content-header">
+                    <h2 class="content-title">Chess Board</h2>
+                    <div id="board-status" class="status">Ready</div>
+                </div>
+                
+                <div class="content-body">
+                    <!-- ANALYSIS STATE - TOTO SA NIKDY NESKRÝVA POČAS ANALÝZY -->
+                    <div id="analysis-state" class="analysis-state">
+                        <!-- PLACEHOLDER - VIDITEĽNÝ POČAS ANALÝZY -->
+                        <div id="pre-analysis-board" class="placeholder">
+                            <div class="placeholder-icon">♛</div>
+                            <h3 class="placeholder-title">Ready to analyze</h3>
+                            <p class="placeholder-text">
+                                The chess board will appear here after analysis.<br>
+                                Make sure the actual chessboard is visible on your screen.
+                            </p>
+                            <div class="placeholder-hint">
+                                💡 Minimize this window before analyzing
+                            </div>
+                        </div>
+                        
+                        <!-- PROGRESS SECTION - ZOBRAZÍ SA POD PLACEHOLDEROM -->
+                        <div id="progress-section" class="progress-container hidden">
+                            <h3 class="content-title">Analysis Progress</h3>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-fill"></div>
+                            </div>
+                            <div class="progress-text" id="progress-text">Starting analysis...</div>
+                        </div>
+                    </div>
+                    
+                    <!-- SKUTOČNÁ ŠACHOVNICA - ZOBRAZÍ SA AŽ PO ANALÝZE -->
+                    <div id="post-analysis-board" class="chess-board-container hidden">
+                        <div class="board-ranks" id="board-ranks"></div>
+                        <div class="board-files" id="board-files"></div>
+                        <div class="chess-board" id="chess-board-inner"></div>
+                    </div>
+                </div>
+                
+                <!-- RESULTS -->
+                <div id="results" class="results hidden">
+                    <h3 class="content-title">Analysis Results</h3>
+                    <div class="results-grid" id="results-container">
+                        <!-- Results will appear here -->
+                    </div>
+                    
+                    <!-- ENGINE VARIANTS -->
+                    <div id="variants-section" class="variants-section hidden">
+                        <h3 class="variants-title">Engine Variants</h3>
+                        <div class="variants-list" id="variants-container">
+                            <!-- Variants will appear here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER S GITHUB ODKAZOM -->
+        <footer class="github-footer">
+            <div class="footer-content">
+                <div class="footer-text">
+                    ChessSight {{ version }} - Machine Learning powered real-time chessboard analysis
+                </div>
+                <div class="footer-links">
+                    <a href="https://github.com/manin891/ChessSight" target="_blank" class="github-link">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="margin-right: 6px;">
+                            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+                        </svg>
+                        manin891/ChessSight
+                    </a>
+                    <span class="footer-separator">•</span>
+                    <span class="footer-author">Made with ♟️</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
